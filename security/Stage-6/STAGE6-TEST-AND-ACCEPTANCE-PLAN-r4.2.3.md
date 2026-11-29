@@ -1,6 +1,6 @@
-# STAGE 6 - TEST VECTORS, FAILURE TESTS AND ACCEPTANCE GATES, REVISION 4.2.2 (planned-test catalogue; counter durability; writer authorization; Phase 6B baseline)
+# STAGE 6 - TEST VECTORS, FAILURE TESTS AND ACCEPTANCE GATES, REVISION 4.2.3 (r4.2.2 corrected: replay-after-restart tests; manifest scope)
 
-Status: PROPOSAL (r4.2.2; supersedes r4.2.1, r4.2 and the original plan, all kept unchanged as historical evidence). AUTHORIZED IMPLEMENTATION PHASES: NONE. NO TEST IN THIS DOCUMENT HAS BEEN WRITTEN, EXECUTED OR PASSED. Every row is a PLANNED requirement for later authorization and validation.
+Status: PROPOSAL (r4.2.3; supersedes r4.2.2, r4.2.1, r4.2 and the original plan, all kept unchanged as historical evidence). AUTHORIZED IMPLEMENTATION PHASES: NONE. NO TEST IN THIS DOCUMENT HAS BEEN WRITTEN, EXECUTED OR PASSED. Every row is a PLANNED requirement for later authorization and validation.
 implementation (a Python script using RFC 5869 HKDF-SHA256 and AES-256-GCM from the `cryptography` library); they have NOT been run against the Dart code. A Dart test that
 fails to reproduce them is a defect to investigate, not a reason to change the vector. Test IDs (T-xxx) are referenced from STAGE6-THREAT-MODEL.
 
@@ -102,7 +102,7 @@ A pre-existing destination makes the finalization fail with EEXIST, replaces not
 #### T-EVIDENCE (Stage 5 gate classification; architecture 14.2)
 The acceptance record lists every Stage 5 item with exactly one classification, the snapshot SHA-256 and the evidence; for each gate the required items must be CLOSED-VERIFIED; ACCEPTED-RESIDUAL-RISK for a required item fails the gate check; DEFERRED passes only for a gate that does not require the item and with a recorded deferral; UNRESOLVED-DEPENDENCY and NOT-TESTED always fail; S5-8 passes only as CLOSED-VERIFIED or as ACCEPTED-RESIDUAL-RISK after an explicit owner acceptance of the proposed treatment. No evidence from an older snapshot is reused.
 
-### r4.2.2 planned-test catalogue (Part 10; every row PLANNED or BLOCKED, none run)
+### Planned-test catalogue (introduced in r4.2.2, extended in r4.2.3; every row PLANNED or BLOCKED, none run)
 Expected results are those defined by the approved architecture. Where a decision is pending the row is BLOCKED and the expected result records what the approved restriction requires without inventing successful enforcement; where enforcement is UNVERIFIED the test records the observed behaviour. Evidence retained means the artefacts that must be kept with the acceptance record, tied to the snapshot digest.
 #### 10.1 Counter and GCM invocation lifecycle (CNT)
 | ID | Purpose | Setup | Adversarial condition | Expected result | Security property | Evidence retained | Consumed by gate | Status |
@@ -141,7 +141,7 @@ Expected results are those defined by the approved architecture. Where a decisio
 | MDV-09 | Hardware-backed key invalidation | invalidate or remove the writer key | key unusable | writes blocked; reads and recovery work; recovery of writes needs DR-41 | key-loss behaviour | behaviour log | G-6E | BLOCKED (DR-38/41) |
 | MDV-10 | Missing or untrusted registration state | delete or replace the origin fact or writer_id | state tamper | a missing origin fact is treated as restored (fail closed); a changed writer_id is an inconsistency | fail closed registration | behaviour log | G-6E | BLOCKED (DR-38) |
 | MDV-11 | Origin fact reliability | exercise creation and restore flows | try to make a restored device look created | the unmodified flows never produce a creator from a restored MK (S5-12 must be CLOSED-VERIFIED by execution) | origin fact integrity | flow traces | G-6D | BLOCKED (S5-12 not verified) |
-#### 10.3 DR-38 attestation and challenge (ATT)
+#### 10.3 DR-38 attestation, challenge and replay protection (ATT)
 | ID | Purpose | Setup | Adversarial condition | Expected result | Security property | Evidence retained | Consumed by gate | Status |
 |---|---|---|---|---|---|---|---|---|
 | ATT-01 | Valid StrongBox/TEE-backed signing key | device with StrongBox or TEE | none | accepted; writer may be designated | hardware assurance | attestation record | G-6E | BLOCKED (DR-38 pending) |
@@ -162,6 +162,9 @@ Expected results are those defined by the approved architecture. Where a decisio
 | ATT-16 | Replayed signature | reuse a captured signature | replay | rejected | replay resistance | gate log | G-6D | BLOCKED (DR-38 pending) |
 | ATT-17 | Key invalidation | key removed or invalidated | invalid key | signing fails; writes blocked; reads work | key failure behaviour | gate log | G-6E | BLOCKED (DR-38 pending) |
 | ATT-18 | Signature verification failure | corrupt or foreign signature | bad signature | aborted before reservation and encryption | authenticity of intent | gate log | G-6D | BLOCKED (DR-38 pending) |
+| ATT-19 | Replay of an accepted challenge/signature after process restart | accept an operation, terminate the process, restart | present the previously accepted challenge and signature inside its expiry window | rejected: the incarnation identifier of the new process differs; no reservation, no encryption | replay rejection across restart | gate log across two process lifetimes | G-6D | BLOCKED (DR-38 pending) |
+| ATT-20 | Incarnation binding of the signed challenge | challenge issued under incarnation X | validate it under incarnation Y, and a variant with a different incarnation field but a valid signature over the old value | rejected; the signature covers the incarnation identifier; operation, writer, store and manifest-state binding unchanged | incarnation binding | gate log | G-6D | BLOCKED (DR-38 pending) |
+| ATT-21 | Snapshot-restore limitation is documented, not defended | emulator or virtual-machine snapshot restore of process memory | restore memory after an accepted operation | the test RECORDS that identifier and registry are restored together and a replay may then be accepted; no defence is asserted | honest limit of in-memory protection | observed behaviour log | G-6D | BLOCKED (DR-38 pending) |
 #### 10.4 Recovery (REC)
 | ID | Purpose | Setup | Adversarial condition | Expected result | Security property | Evidence retained | Consumed by gate | Status |
 |---|---|---|---|---|---|---|---|---|
@@ -206,9 +209,9 @@ Expected results are those defined by the approved architecture. Where a decisio
 | S5T-14 | S5-14 root-check null path (G-6D) | evidence per item | owner acceptance offered instead of evidence | the gate check FAILS for a required item unless CLOSED-VERIFIED with evidence | owner acceptance is not verification | acceptance record | gate named in architecture 14.2 | PLANNED |
 | S5T-8 | S5-8 unencrypted non-note Hive data (not required by G-6D or G-6E) | proposed treatment: leave unencrypted pending explicit owner risk acceptance | none (not a required item) | stays UNRESOLVED-DEPENDENCY until encryption evidence or an explicit owner acceptance (then ACCEPTED-RESIDUAL-RISK, never verified); satisfies no required gate | not a control | acceptance record | none | PLANNED |
 | S5T-9 | S5-9 deviceId in shared state (G-6I only) | DEFERRED with a recorded deferral for earlier gates | using it as evidence for 6I | does not satisfy G-6I | deferral is not closure | acceptance record | G-6I | PLANNED |
-Totals: CNT 20, MDV 11, ATT 18, REC 11, FIN 10, S5T 14. None is executed, none has passed; BLOCKED rows cannot be written until their named decision or input exists.
+Totals: CNT 20, MDV 11, ATT 21, REC 11, FIN 10, S5T 14. None is executed, none has passed; BLOCKED rows cannot be written until their named decision or input exists.
 #### Baseline for Phase 6B consideration (NOT authorized to run; architecture 17)
-Proposed commands (not authorized): `flutter analyze --no-pub`; the baseline test list (P1-CIPHER `session_note_cipher_test`, P2-ACCESS `session_note_access_test`, and the candidate Stage 5 session-security tests listed in architecture 17) with the repository's security-test define and `--concurrency=1`; `normal_build_checkpoint_isolation_test` without the define; the full serial suite. Inputs still MISSING: `pubspec.lock`, Flutter version, supported API levels, an independent copy of the source tree matching the manifest. Execution needs separate written authorization.
+Proposed commands (not authorized): `flutter analyze --no-pub`; the baseline test list (P1-CIPHER `session_note_cipher_test`, P2-ACCESS `session_note_access_test`, and the candidate Stage 5 session-security tests listed in architecture 17) with the repository's security-test define and `--concurrency=1`; `normal_build_checkpoint_isolation_test` without the define; the full serial suite. Inputs still MISSING: `pubspec.lock`, Flutter version, supported API levels, an independent copy of the source tree matching the corrected 124-file application-source manifest (the original 145-file manifest is preserved as history). Execution needs separate written authorization.
 
 ## 3. Acceptance gates
 Gate G-6A (design approval): the owner approves the decisions in STAGE6-DECISION-REGISTER marked "Proceed without? No" for 6B in writing.

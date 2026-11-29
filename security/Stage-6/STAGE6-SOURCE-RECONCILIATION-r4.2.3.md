@@ -1,6 +1,6 @@
-# STAGE 6 - SOURCE RECONCILIATION, REVISION 4.2.2 (security reconciliation; Phase 6A accepted)
+# STAGE 6 - SOURCE RECONCILIATION, REVISION 4.2.3 (r4.2.2 corrected; Phase 6A accepted)
 
-Status: PROPOSAL (analysis), submitted for owner review. r4.2 supersedes r4.1 and r4 (kept unchanged as history). The owner ACCEPTED Phase 6A as a documentation deliverable; authorized implementation phases: NONE. r4.2.2 supersedes r4.2.1 and r4.2 (kept unchanged as historical evidence). AUTHORIZED IMPLEMENTATION PHASES: NONE. Based on reading the supplied files; no code was executed. Companion to ROCEN-STAGE6-ARCHITECTURE-r4.2.2.md. Supersedes STAGE6-SOURCE-RECONCILIATION.md (r3, kept as history).
+Status: PROPOSAL (analysis), submitted for owner review. r4.2 supersedes r4.1 and r4 (kept unchanged as history). The owner ACCEPTED Phase 6A as a documentation deliverable; authorized implementation phases: NONE. r4.2.3 supersedes r4.2.2, r4.2.1 and r4.2 (kept unchanged as historical evidence). AUTHORIZED IMPLEMENTATION PHASES: NONE. Based on reading the supplied files; no code was executed. Companion to ROCEN-STAGE6-ARCHITECTURE-r4.2.3.md. Supersedes STAGE6-SOURCE-RECONCILIATION.md (r3, kept as history).
 r4 additions: section 1 re-search result; section 5 (final envelope/AAD reconciliation with the original architecture, field by field); conflicts C-16..C-22; source evidence for the memory lifecycle.
 
 ## 1. Search for D1-D15, Appendix 50, vault contract, security gates (re-run for r4)
@@ -180,3 +180,13 @@ Source snapshot: unchanged by this revision; see STAGE6-6A-SOURCE-SNAPSHOT.txt. 
 | C-58 | Changelog inventory | the document inventory at the top of the changelog listed r3-era files as current | the changelog is restructured: current r4.2.2 inventory, r4.2.1 inventory as historical, the original inventory kept as a historical record | corrected |
 | C-59 | Documentation completeness | earlier submissions listed files that were not all presented | the r4.2.2 ZIP contains exactly the ten principal files; the correction report accompanies it separately | corrected |
 Facts that could not be established are recorded, not invented: `pubspec.lock`, Flutter version and supported Android API levels are unavailable; the origin fact (created versus restored) in the authority layer is UNVERIFIED; hard-link support and fsync behaviour per Android version are UNVERIFIED; Hive durability is UNVERIFIED.
+
+## 11. Conflicts and reconciliations added in r4.2.3 (documentation only; no owner decision changed)
+| ID | Conflict | Positions | Resolution applied | Status |
+|---|---|---|---|---|
+| C-60 | Replay protection versus process restart | r4.2.2 relied on an in-memory consumed-challenge registry, which is lost at termination; the owner requires replay rejection across restart | process-incarnation identifier signed into every challenge, with the in-memory set, a monotonic-clock expiry and state binding; persisted logs and sequences evaluated and not proposed (rollback and durability dependence); operation, writer, store and state binding preserved; documented for review, not approved; tests ATT-19..ATT-21 | DR-38 PENDING |
+| C-61 | Source-manifest scope | the r4.2.2 manifest (145 files) mixed application source with 21 generated Gradle caches under `android/.gradle/` | application-source manifest corrected to 124 files, aggregate digest `505db45c98e13c82def31f5285ff4a02809d713a303bfc7289f62820ce25151c`; the 21 caches inventoried separately; no build outputs were present; the original manifest and ZIP preserved as history; not independent verification | informational |
+| C-62 | DR-35 wording | architecture 16 said "Until DR-35 is decided" although DR-35 option (i) is APPROVED WITH CHANGE | rewritten as the approved policy: five tabs accessible, TODO/YEAR/CLIP session-only until separately approved, complete Settings before and after setup, scratch notes explicitly temporary | none (corrected) |
+| C-63 | Domain keys and gates | approvals of domain-key separation and of gate names could be read as authorizing implementation | stated that neither authorizes implementation or activation; DR-05 stays PENDING; every gate false | none |
+| C-64 | Revision naming | the owner asked to preserve the original r4.2.2 manifest and digest | the corrected package is labelled r4.2.3; the r4.2.2 package is untouched; the correction report keeps the file name the owner specified | none |
+Pending and unchanged: DR-36, DR-42, DR-17, DR-33, DR-34, DR-09, DR-14, DR-30, DR-38 and every other undecided decision.

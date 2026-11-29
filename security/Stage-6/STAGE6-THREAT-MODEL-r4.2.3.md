@@ -1,6 +1,6 @@
-# STAGE 6 - THREAT MODEL AND FAILURE MATRIX, REVISION 4.2.2 (security reconciliation; submitted for review)
+# STAGE 6 - THREAT MODEL AND FAILURE MATRIX, REVISION 4.2.3 (r4.2.2 corrected; submitted for review)
 
-Status: PROPOSAL (r4.2.2; supersedes r4.2.1, r4.2, r4.1 and r4, all kept unchanged as historical evidence, as is the original). AUTHORIZED IMPLEMENTATION PHASES: NONE. Documentation only: nothing is IMPLEMENTED or VERIFIED. P1-CIPHER/P2-ACCESS denote the existing cipher and access code; P-NOREPLACE is the DR-39 primitive (called P1 in r4.2.1).
+Status: PROPOSAL (r4.2.3; supersedes r4.2.2, r4.2.1, r4.2, r4.1 and r4, all kept unchanged as historical evidence, as is the original). AUTHORIZED IMPLEMENTATION PHASES: NONE. Documentation only: nothing is IMPLEMENTED or VERIFIED. P1-CIPHER/P2-ACCESS denote the existing cipher and access code; P-NOREPLACE is the DR-39 primitive (called P1 in r4.2.1).
 A5 availability of the user's data, A6 GitHub token (TEK domain, out of scope except where named). Attacker classes follow the audits: B local file/backup extraction, C rooted
 device, D GitHub repository writer (remote only), plus physical thief, malware without root, and the legitimate user making mistakes.
 Required test evidence is referenced by ID in STAGE6-TEST-AND-ACCEPTANCE-PLAN (T-xxx). "Remaining risk" is stated without softening.
@@ -34,6 +34,7 @@ Every "guarantee" below is a design PROPOSAL that holds only if the designed con
 | Backup restoration | 5, 19, 54 |
 | No-replace finalization limitations | 24, 56 |
 | Device loss and writer migration | 59, 41 and architecture 3.8 |
+| Replay of an accepted writer challenge/signature after restart | 65 |
 
 ## 1. Threat table
 | # | Threat | Attacker capability | Asset | Attack path | Prevention | Detection | Recovery | Remaining risk | Test evidence |
@@ -107,6 +108,7 @@ Every "guarantee" below is a design PROPOSAL that holds only if the designed con
 | 62 | Hardware-backed but independently registered writer keys | a second device that creates its own StrongBox/TEE key and registers as writer | A4 | each device holds a valid hardware-backed key and a locally valid registration | none cryptographic: a hardware key proves properties of one key, not that no other device registered; only the W1 origin rule (unmodified builds) constrains it | none global | n/a | an independent registration by a non-conforming client is undetectable offline | T-MULTIDEV |
 | 63 | LTR (anchor) deletion or rollback | attacker with local write; restore | A4 | delete or lower the anchor so an old manifest looks current | a missing/corrupt anchor yields explicit FIRST_OBSERVATION, never silent adoption (4.2.4); an empty M(1) is never auto-completed | prompt with unreferenced-file counts | confirmation or refusal | first observation has no freshness; whole-store restore remains undetected; C0 has no anchor at all | T-FIRSTOBS |
 | 64 | Manifest rollback or substitution of an older consistent manifest | attacker with local write; restore | A4 | present an older valid manifest as the newest | R3: an existing but invalid M(m+1) never falls back; older-than-anchor is ROLLBACK_SUSPECTED; adoption of an older manifest is explicit | RECOVERY_REQUIRED, ROLLBACK_SUSPECTED | user-confirmed adoption, failed manifest quarantined | an older CONSISTENT manifest together with its anchor is not detected | T-CRASH |
+| 65 | Replay of a previously accepted writer challenge and signature after process termination and restart | an attacker or a bug that presents a captured, previously accepted challenge/signature; stale artifacts in logs or crash dumps | A4 | reuse the artifact to authorize another operation after the process restarted, inside the expiry window | process-incarnation identifier signed into every challenge (architecture 3.7.2a) so artifacts from an earlier incarnation fail; in-memory single-use set within an incarnation; monotonic-clock expiry; operation, writer, store and manifest-state binding; an in-memory registry alone is NOT relied on across restarts | incarnation mismatch, consumed value, expiry, state mismatch | new challenge required | a process-memory snapshot restore restores identifier and registry together; a modified application bypasses the check; the verifier is the same local application; mechanism not approved (DR-38 PENDING) | ATT-19, ATT-20, ATT-21 |
 
 ## 2. Failure matrix (what the application does; nothing is silently read as empty)
 | Condition | Observation | Behaviour | Data at risk |

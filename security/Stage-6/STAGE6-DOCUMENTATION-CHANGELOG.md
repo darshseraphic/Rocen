@@ -1,28 +1,31 @@
-# STAGE 6 - DOCUMENTATION CHANGELOG AND DOCUMENT STATUS (extended through r4.2.2)
+# STAGE 6 - DOCUMENTATION CHANGELOG AND DOCUMENT STATUS (extended through r4.2.3)
 
 Status labels: PROPOSAL | APPROVED (owner message, quoted) | IMPLEMENTED (source read) | VERIFIED (executed with evidence). Nothing in Stage 6 is VERIFIED. No historical document was edited or deleted. AUTHORIZED IMPLEMENTATION PHASES: NONE.
 
-## 0. CURRENT document inventory (r4.2.2) - this section replaces the stale inventory that previously opened this file; the older inventories below are kept as HISTORICAL records
+## 0. CURRENT document inventory (r4.2.3) - replaces the stale inventory that opened earlier versions of this file; older inventories below are kept as HISTORICAL records
 | Document | Role | Status |
 |---|---|---|
-| ROCEN-STAGE6-ARCHITECTURE-r4.2.2.md | consolidated architecture | PROPOSAL (current) |
-| STAGE6-DECISION-REGISTER-r4.2.2.md | decisions with owner status | PROPOSAL (current) |
-| STAGE6-THREAT-MODEL-r4.2.2.md | threats and failure matrix | PROPOSAL (current) |
-| STAGE6-TEST-AND-ACCEPTANCE-PLAN-r4.2.2.md | planned tests and gates | PROPOSAL (current); nothing executed |
-| STAGE6-TEST-PLAN-ADDENDUM-r4.2.2.md | corrections and the evidence-by-phase table | PROPOSAL (current) |
-| STAGE6-IMPLEMENTATION-ROADMAP-r4.2.2.md | phases | PROPOSAL (current); roadmap only (DR-23) |
-| STAGE6-SOURCE-RECONCILIATION-r4.2.2.md | precedence and conflict register | PROPOSAL (current) |
+| ROCEN-STAGE6-ARCHITECTURE-r4.2.3.md | consolidated architecture | PROPOSAL (current) |
+| STAGE6-DECISION-REGISTER-r4.2.3.md | decisions with owner status | PROPOSAL (current) |
+| STAGE6-THREAT-MODEL-r4.2.3.md | threats and failure matrix | PROPOSAL (current) |
+| STAGE6-TEST-AND-ACCEPTANCE-PLAN-r4.2.3.md | planned tests and gates | PROPOSAL (current); nothing executed |
+| STAGE6-TEST-PLAN-ADDENDUM-r4.2.3.md | corrections and the evidence-by-phase table | PROPOSAL (current) |
+| STAGE6-IMPLEMENTATION-ROADMAP-r4.2.3.md | phases | PROPOSAL (current); roadmap only (DR-23) |
+| STAGE6-SOURCE-RECONCILIATION-r4.2.3.md | precedence and conflict register | PROPOSAL (current) |
 | STAGE6-DOCUMENTATION-CHANGELOG.md | this file | current |
-| STAGE6-6A-COMPLETION-AND-DECISION-STATUS-REPORT-r4.2.2.md | completion and decision status | current |
-| STAGE6-6A-SOURCE-SNAPSHOT.txt | application-source manifest (145 files) and the documentation-package inventory | current; scopes separated inside the file |
-Accompanying (outside the ten-file ZIP): STAGE6-r4.2.2-CORRECTION-REPORT.md.
+| STAGE6-6A-COMPLETION-AND-DECISION-STATUS-REPORT-r4.2.3.md | completion and decision status | current |
+| STAGE6-6A-SOURCE-SNAPSHOT.txt | corrected application-source manifest (124 files), excluded-cache inventory, original-manifest reference and documentation-package inventory, in separate sections | current |
+Accompanying (outside the ten-file ZIP): STAGE6-r4.2.2-CORRECTION-REPORT.md (file name fixed by the owner; it covers the r4.2.2 corrections and the follow-up corrections behind r4.2.3).
+
+## 0H2. HISTORICAL inventory: r4.2.2 package (preserved unchanged; ZIP digest `1916c3eda0d11b2c39f95777e0a2a687dc7b848d98c46440ede2d012387b0ea1`)
+ROCEN-STAGE6-ARCHITECTURE-r4.2.2.md, STAGE6-DECISION-REGISTER-r4.2.2.md, STAGE6-THREAT-MODEL-r4.2.2.md, STAGE6-TEST-AND-ACCEPTANCE-PLAN-r4.2.2.md, STAGE6-TEST-PLAN-ADDENDUM-r4.2.2.md, STAGE6-IMPLEMENTATION-ROADMAP-r4.2.2.md, STAGE6-SOURCE-RECONCILIATION-r4.2.2.md, STAGE6-DOCUMENTATION-CHANGELOG.md (r4.2.2 version), STAGE6-6A-COMPLETION-AND-DECISION-STATUS-REPORT-r4.2.2.md, STAGE6-6A-SOURCE-SNAPSHOT.txt (r4.2.2 version: 145 files, aggregate digest `a23337d71d9ccc32ebf660efe11673478c0a50df50247815c9a7deae00450c22`, documentation-package aggregate `62f913e408ce8356e509da5b1b8a21d2d4e154d3da3a9e494409c81166e13a0e`).
 
 ## 0H. HISTORICAL inventory: r4.2.1 package (submitted before r4.2.2; kept unchanged)
 ROCEN-STAGE6-ARCHITECTURE-r4.2.1.md, STAGE6-SOURCE-RECONCILIATION-r4.2.1.md, STAGE6-DECISION-REGISTER-r4.2.1.md, STAGE6-THREAT-MODEL-r4.2.1.md, STAGE6-TEST-PLAN-ADDENDUM-r4.2.1.md, STAGE6-TEST-AND-ACCEPTANCE-PLAN-r4.2.1.md, STAGE6-IMPLEMENTATION-ROADMAP-r4.2.1.md, STAGE6-6A-COMPLETION-AND-DECISION-STATUS-REPORT-r4.2.1.md, STAGE6-6A-SOURCE-SNAPSHOT.txt (r4.2.1 version). Earlier packages (r4.2, r4.1, r4, r3, r2, r1) and the original plan and roadmap are likewise historical.
 
 Date of this changelog: 2026-11-01 (analysis); no application source was modified; no gate changed.
 
-## 1. Document inventory (HISTORICAL, as of r3; superseded by sections 0 and 0H)
+## 1. Document inventory (HISTORICAL, as of r3; superseded by sections 0, 0H2 and 0H)
 | Document | Role | Status |
 |---|---|---|
 | security/ROCEN-STAGE6-ARCHITECTURE-r3.md | consolidated Stage 6 architecture | PROPOSAL (current) |
@@ -94,3 +97,7 @@ No application source, test, dependency, lockfile, cryptographic code, authoriza
 Corrections: counter durability and retry accounting (overcount-only is conditional on durable reservation; uncertain state fails closed; every new actual GCM invocation reserved first); threat-model rows 32 and 53 rewritten and new rows 60-64; N1 enforceability analysis (global exclusivity cannot be cryptographically enforced offline); DR-38 strengthened (hardware assurance policy, attestation, challenge protocol, limits; not approved); C0 production-ineligible; C1/C2a limits; C2b historical only; P-NOREPLACE limits and terminology (P1-CIPHER, P2-ACCESS, P-NOREPLACE, BLOCKER tiers); recovery rules preserved with no-read-path-bypass and naming-collision handling; Stage 5 gate classification and S5-8 clarification; planned-test catalogue (CNT, MDV, ATT, REC, FIN, S5T) with a status legend; Phase 6B readiness inputs; source snapshot scope separated from the documentation inventory; this changelog's stale inventory replaced.
 Environment note: the working tree used in earlier sessions was no longer present when r4.2.2 was produced; r4.2.2 was rebuilt from the delivered r4.2.1 documents; the r4.2.1 source manifest was carried forward and only partly cross-checked (see the snapshot file).
 Still unresolved: all pending decisions; Stage 5 approval; all execution evidence; `pubspec.lock`, Flutter version, supported API levels; the independent verification of the source manifest; D1-D15 (absent).
+
+## 9. Revision 4.2.3 (r4.2.2 corrected; documentation only)
+Date: 2026-11-05. Owner follow-up requirements applied: (1) DR-38 challenge replay protection across process termination and restart: process-incarnation binding and alternatives documented for review (architecture 3.7.2, 3.7.2a); DR-38 remains PENDING until the replay mechanism is reviewed and approved, hardware attestation is verified, writer origin is verified (S5-12) and the applicable device tests pass; planned tests ATT-19..ATT-21 added. (2) Source manifest corrected: application source/configuration separated from generated Android build caches; 21 generated Gradle cache files under `android/.gradle/` excluded and inventoried separately; no generated build output was present; corrected application-source manifest 124 files, aggregate digest `505db45c98e13c82def31f5285ff4a02809d713a303bfc7289f62820ce25151c`; the original r4.2.2 manifest (145 files, digest `a23337d71d9ccc32ebf660efe11673478c0a50df50247815c9a7deae00450c22`) and ZIP preserved unchanged as history; no independent source verification is claimed. (3) DR-35 wording corrected (architecture 16, 15). (4) DR-36, DR-42, DR-17 and all other undecided decisions remain PENDING; approval of domain-key separation and of gate names/semantics authorizes no implementation or activation. (5) STAGE6-r4.2.2-CORRECTION-REPORT.md delivered alongside the package.
+AUTHORIZED IMPLEMENTATION PHASES: NONE; Phase 6B remains unauthorized; any baseline test execution needs separate written authorization. No application source modification, test execution, build, device validation, dependency change or persistence-gate change; `protectedApplicationPersistenceAvailable` remains false. The Phase 6A documentation acceptance is not production security approval or implementation authorization.
